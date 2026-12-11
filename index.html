@@ -1,0 +1,37 @@
+(function (Scratch) {
+  const ext = {
+    id: 'javabackend',
+    name: 'Java Backend',
+    blocks: [
+      {
+        opcode: 'sendValue',
+        blockType: Scratch.BlockType.COMMAND,
+        text: 'отправить [VALUE] на бэкенд',
+        arguments: {
+          VALUE: { type: Scratch.ArgumentType.STRING, defaultValue: 'привет' }
+        }
+      },
+      {
+        opcode: 'getResponse',
+        blockType: Scratch.BlockType.REPORTER,
+        text: 'ответ бэкенда',
+        arguments: {}
+      }
+    ],
+    sendValue({ VALUE }) {
+      return fetch('http://localhost:8080/api/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value: VALUE })
+      })
+        .then(r => r.text())
+        .then(t => { this._lastResponse = t; })
+        .catch(() => { this._lastResponse = 'ошибка сети'; });
+    },
+    getResponse() {
+      return this._lastResponse || '';
+    }
+  };
+  Scratch.extensions.unsandboxed = true;
+  Scratch.extensions.register(ext);
+})(Scratch);
